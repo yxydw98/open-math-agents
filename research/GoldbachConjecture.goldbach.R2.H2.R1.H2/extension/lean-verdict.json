@@ -1,0 +1,18 @@
+{
+  "theorem": "GoldbachExtension.checked_extension",
+  "lower": 1000000,
+  "upper": 3000000,
+  "new_even_inputs": 1000000,
+  "windows": 221,
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "modules": 392,
+  "root_dependency_sha256": "66383cc59be0979fb8d870be09e8e4c613c500b7d08832a897b8549d63103078",
+  "reference_commit": "ee4cf3adcadc1d415e448a5db9cf5f3b0188cd9c",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

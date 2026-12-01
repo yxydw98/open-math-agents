@@ -1,0 +1,52 @@
+{
+  "lower": 100000000,
+  "correction": "n/1600",
+  "sufficient_ordinary_bound": "319n/1600",
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "axioms": {
+    "GoldbachTail.divisor_budget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.absolute_comparison": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.filtered_le_ordinary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.ordinary_suffices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.public_step_of_tail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.removed_eq_cofactor_sum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.removed_le_cofactor_divisor_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachTail.discrepancy_le_cofactor_divisor_bound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "root_dependency_sha256": "1603fa930fd4d8d523ec0791b2a923fb25c52231a3b930f361c568366c7fd71a",
+  "reference_commit": "ee4cf3adcadc1d415e448a5db9cf5f3b0188cd9c",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474"
+}
