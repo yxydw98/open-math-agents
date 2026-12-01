@@ -261,8 +261,10 @@ def main():
     for name in ("reference", "repository", "formal-conjectures", "lean", "build-dir"):
         ap.add_argument("--" + name, required=True, type=Path)
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--base-only", action="store_true")
-    ap.add_argument("--tail-only", action="store_true")
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument("--base-only", action="store_true")
+    modes.add_argument("--tail-only", action="store_true")
+    modes.add_argument("--ordinary-only", action="store_true")
     ap.add_argument("--verdict", type=Path)
     args = ap.parse_args()
     reference = args.reference.resolve()
@@ -281,6 +283,36 @@ def main():
     build = args.build_dir.resolve()
     src = build / "src"
     src.mkdir(parents=True, exist_ok=True)
+    if args.ordinary_only:
+        audit.stage_reductions(src, repo)
+        original = ("ConductorWeight", "SelbergMass", "ExceptionalBudget", "ConductorTail",
+                    "CharacterMoments", "MangoldtMoments", "LargeSieveTail", "EffectiveConductorTail")
+        local = ("SharperVaughan", "EffectiveOrdinary", "ExceptionalFamily", "LiteratureBridge")
+        extension = Path(__file__).resolve().parent
+        for directory, names in ((ref, original), (extension, ("TailComparison",)),
+                                 (extension.parent / "ordinary", local)):
+            for name in names:
+                filename = name + ".lean"
+                write(src / filename, (directory / filename).read_text())
+        root = "LiteratureBridge"
+        hashes = compile_modules(build, lean, libs, args.jobs, [root])
+        reports = {t: v for name in local for t, v in
+                   audit.REPORT.findall((build / "logs" / (name + ".log")).read_text())}
+        final = "GoldbachOrdinary.ordinary_from_literature"
+        axioms = {t: sorted(v.split(", ")) for t, v in reports.items()}
+        if final not in axioms or any(set(v) - audit.STANDARD for v in axioms.values()):
+            raise ValueError(f"unexpected axiom report: {axioms}")
+        result = dict(theorem=final, log_n_min=15000, conclusion="ordinary(n) <= 37*n/250",
+                      hypotheses=["uncentered character norm sum", "principal character error",
+                                  "primitive character mean value"],
+                      lean=version, axioms=axioms, modules=len(hashes),
+                      root_dependency_sha256=hashes[root], reference_commit=REFERENCE,
+                      formal_conjectures_commit=audit.FORMAL_PIN, mathlib_commit=mathlib_pin)
+        verdict = json.dumps(result, indent=2) + "\n"
+        print(verdict)
+        if args.verdict:
+            args.verdict.write_text(verdict)
+        return
     if args.tail_only:
         audit.stage_reductions(src, repo)
         names = ["TailComparison", "DivisorCorrection"]

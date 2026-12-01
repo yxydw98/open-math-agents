@@ -1,0 +1,53 @@
+{
+  "theorem": "GoldbachOrdinary.ordinary_from_literature",
+  "log_n_min": 15000,
+  "conclusion": "ordinary(n) <= 37*n/250",
+  "hypotheses": [
+    "uncentered character norm sum",
+    "principal character error",
+    "primitive character mean value"
+  ],
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "axioms": {
+    "GoldbachOrdinary.large_budget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.effective_ordinary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.exceptional_budget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.log_range": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.remote_zero": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.polynomial_cost": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "GoldbachOrdinary.ordinary_from_literature": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "modules": 16,
+  "root_dependency_sha256": "522f74f394118d7e4615b8d7494cd56bf228383ec95f5c135cc9e26402b8e893",
+  "reference_commit": "ee4cf3adcadc1d415e448a5db9cf5f3b0188cd9c",
+  "formal_conjectures_commit": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

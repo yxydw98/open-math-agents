@@ -1,0 +1,30 @@
+{
+  "table_sha256": "c28ce054acfeca3392035587c9db06dd9ef3dbe8baea9cc4d49b9de58642a02d",
+  "square_root_bounds": {
+    "windows": 695,
+    "lower": 100000000,
+    "upper": 100000000000,
+    "largest_upper_ratio": "71769463935839/404000000000000",
+    "worst_lower": 102010000,
+    "worst_upper": 103030100,
+    "maximum_cutoff": 13348
+  },
+  "beyond_table": {
+    "windows": 20,
+    "lower": 100000000000,
+    "upper": 102000000000,
+    "largest_upper_ratio": "123244028516250022987/652160000000000000000",
+    "worst_lower": 101900000000,
+    "worst_upper": 102000000000,
+    "maximum_cutoff": 13448
+  },
+  "combined": {
+    "windows": 715,
+    "lower": 100000000,
+    "upper": 102000000000,
+    "largest_upper_ratio": "123244028516250022987/652160000000000000000",
+    "worst_lower": 101900000000,
+    "worst_upper": 102000000000,
+    "maximum_cutoff": 13448
+  }
+}

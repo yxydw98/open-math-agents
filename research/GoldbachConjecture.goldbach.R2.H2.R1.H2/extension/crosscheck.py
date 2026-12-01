@@ -10,7 +10,6 @@ import numpy as np
 
 
 SCALE = 160_000
-BASE = 1 << 24
 
 
 def log_index(x):
@@ -38,7 +37,7 @@ def odd_sieve(top):
     return np.concatenate(([2], 2 * np.flatnonzero(odd) + 1))
 
 
-def audit(filename, lower_limit, upper_limit):
+def audit(filename, lower_limit, upper_limit, ordinary=False):
     check_log_two()
     with filename.open() as f:
         reader = csv.reader(f)
@@ -50,7 +49,7 @@ def audit(filename, lower_limit, upper_limit):
     starts, ends, cutoffs, wanted, denominators = map(list, zip(*rows))
     if (starts[0], ends[-1]) != (lower_limit, upper_limit) or starts[1:] != ends[:-1]:
         raise ValueError("certificate does not cover the requested closed interval")
-    if not 4 <= starts[0] < ends[-1] <= 100_000_000:
+    if not 4 <= starts[0] < ends[-1] <= (1_000_000_000 if ordinary else 100_000_000):
         raise ValueError("invalid coverage")
     powers_crossed = 0
     for lo, hi, cutoff, _, denominator in rows:
@@ -68,19 +67,20 @@ def audit(filename, lower_limit, upper_limit):
         if cutoff != isqrt(hi // k0):
             raise ValueError(f"unexpected modulus cap at {lo}")
 
-    endpoint_list = np.array([starts[0] - 2, *(u - 2 for u in ends)], dtype=np.int64)
+    endpoint_list = np.array([starts[0], *ends], dtype=np.int64) - (0 if ordinary else 2)
     primes = odd_sieve(int(endpoint_list[-1]))
-    if len(primes) >= BASE:
+    base = 1 << len(primes).bit_length()
+    if len(primes) >= base:
         raise OverflowError("prime count can carry into the logarithm field")
-    max_tag = log_index(ends[-1]) * BASE + 1
+    max_tag = log_index(ends[-1]) * base + 1
     if len(primes) * max_tag >= 2**63:
         raise OverflowError("packed histograms exceed signed 64-bit arithmetic")
-    tags = np.fromiter((log_index(p) * BASE + 1 for p in primes), dtype=np.int64, count=len(primes))
+    tags = np.fromiter((log_index(p) * base + 1 for p in primes), dtype=np.int64, count=len(primes))
     slots = np.searchsorted(endpoint_list, primes, side="left")
     scores = [0] * len(rows)
     lo_scaled = np.array(starts, dtype=np.int64) * SCALE
     hi_scaled = np.array(ends, dtype=np.int64) * SCALE
-    divisor_losses = np.array([ceiling_log(u) for u in ends], dtype=np.int64)
+    divisor_losses = 0 if ordinary else np.array([ceiling_log(u) for u in ends], dtype=np.int64)
     prime_moduli = primes[primes <= isqrt(max(cutoffs))]
     for d in range(3, max(cutoffs) + 1, 2):
         if any(d % (int(p)**2) == 0 for p in prime_moduli):
@@ -88,11 +88,13 @@ def audit(filename, lower_limit, upper_limit):
         reduced = [i for i in range(d) if gcd(i, d) == 1]
         phi = len(reduced)
         histogram = np.zeros((len(endpoint_list), d), dtype=np.int64)
-        np.add.at(histogram.ravel(), slots * d + primes % d, tags)
+        for offset in range(0, len(primes), 1_000_000):
+            part = slice(offset, offset + 1_000_000)
+            np.add.at(histogram.ravel(), slots[part] * d + primes[part] % d, tags[part])
         np.cumsum(histogram, axis=0, out=histogram)
         selected = histogram[:, reduced]
-        lower = 6931 * (selected[:-1] // BASE)
-        upper = 6932 * (selected[1:] // BASE + selected[1:] % BASE)
+        lower = 6931 * (selected[:-1] // base)
+        upper = 6932 * (selected[1:] // base + selected[1:] % base)
         deficit = (hi_scaled + phi - 1) // phi + divisor_losses - lower.min(axis=1)
         excess = upper.max(axis=1) - lo_scaled // phi
         caps = np.maximum(np.maximum(excess, deficit), 0)
@@ -101,7 +103,8 @@ def audit(filename, lower_limit, upper_limit):
             if d <= cutoffs[i]:
                 scores[i] += weight * int(cap)
     for i, score in enumerate(scores):
-        if score != wanted[i] or 5*score > denominators[i]:
+        over_target = 1600*score > 319*denominators[i] if ordinary else 5*score > denominators[i]
+        if score != wanted[i] or over_target:
             raise ValueError(f"row {i} at {starts[i]} fails: computed {score}, stored {wanted[i]}")
     ratios = [Fraction(s, den) for s, den in zip(scores, denominators)]
     worst = max(range(len(rows)), key=ratios.__getitem__)
@@ -114,5 +117,6 @@ if __name__ == "__main__":
     parser.add_argument("csv", type=Path)
     parser.add_argument("--lower", type=int, default=1_000_000)
     parser.add_argument("--upper", type=int, default=100_000_000)
+    parser.add_argument("--ordinary", action="store_true", help="check the ordinary theta bound with target 319/1600")
     args = parser.parse_args()
-    audit(args.csv, args.lower, args.upper)
+    audit(args.csv, args.lower, args.upper, args.ordinary)
